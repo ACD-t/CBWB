@@ -1,0 +1,16 @@
+{
+  "name": "team-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "npm run build && node scripts/serve.js",
+    "test": "node tests/gallery.js"
+  },
+  "dependencies": {
+    "image-size": "2.4.0"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}
