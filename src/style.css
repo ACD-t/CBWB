@@ -53,7 +53,18 @@ nav a, button {
 nav a { padding: 9px 15px; transition: color .15s; }
 nav a:last-child { padding-inline-end: 0; }
 nav a[aria-current] { color: var(--pink); }
-.filters { margin: clamp(36px, 5vw, 84px) 0 22px; gap: 8px; flex-wrap: wrap; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; margin: clamp(36px, 5vw, 84px) 0 22px; gap: 8px; }
+.filters { gap: inherit; flex-wrap: wrap; }
+.views { display: flex; margin-left: auto; padding: 3px; background: var(--paper); border-radius: 99px; }
+.views button { display: flex; align-items: center; gap: 7px; padding: 8px 14px; }
+.views svg { width: 16px; height: 16px; fill: currentColor; }
+@media (max-width: 939px) {
+  .views span { display: none; }
+  .views button { padding: 9px 12px; }
+}
+@media (min-width: 760px) and (max-width: 835px) {
+  .filters button { padding-inline: 12px; }
+}
 button { cursor: pointer; color: inherit; background: var(--paper); }
 @media (hover: hover) {
   nav a:not([aria-current]):hover { color: var(--violet); }
@@ -128,7 +139,9 @@ article { overflow-wrap: anywhere; }
   .brand img { max-width: 130px; height: 38px; }
   nav a, button { font-size: .875rem; padding: 10px 14px; }
   nav a { padding: 9px 11px; }
-  .filters { margin: 24px 0 16px; gap: 6px; }
+  .toolbar { margin: 24px 0 16px; gap: 6px; }
+  .filters { display: contents; }
+  .views button { padding: 8px 10px; }
   .sample { padding: 12px; font-size: .875rem; }
   .sample small { font-size: .75rem; }
   .sample svg { top: 46%; width: 28cqw; }
@@ -136,6 +149,10 @@ article { overflow-wrap: anywhere; }
 @media (max-width: 479px) {
   .sample { padding: 9px 10px; font-size: .8125rem; }
   .sample svg { top: 43%; max-height: 38%; }
+}
+@media (max-width: 374px) {
+  .toolbar { gap: 4px; }
+  .filters button { padding-inline: clamp(7px, 10vw - 25px, 12px); }
 }
 @media (max-width: 359px) {
   .brand { font-size: 1rem; }

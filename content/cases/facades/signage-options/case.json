@@ -1,5 +1,6 @@
 {
   "alt": "Подборка вариантов подсветки вывески Wildberries",
   "order": -510,
-  "published": false
+  "published": false,
+  "wide": true
 }

@@ -29,6 +29,9 @@ test('Обложки, публикация и снятие кейса с пуб�
   build();
   assert.match(index(), /aspect-ratio:4\/5/);
   assert.match(index(), /aspect-ratio:3\/2/);
+  assert.match(index(), /data-view="feed" aria-pressed="true"/);
+  assert.match(index(), /data-view="grid" aria-pressed="false"/);
+  assert.doesNotMatch(index(), /data-wide/);
   assert.doesNotMatch(index(), /href="cases|tile sample/);
   assert(!existsSync(detail) && !existsSync(extra));
 
@@ -53,7 +56,10 @@ test('Обложки, публикация и снятие кейса с пуб�
   // A clip uses the still's dimensions and stays visible even without a case page.
   const clip = Buffer.from('test-video');
   writeFileSync(join(one, 'cover.mp4'), clip);
+  writeFileSync(join(two, 'case.json'), JSON.stringify({ wide: true }));
   build();
+  assert.match(index(), /data-category="facades" data-wide/);
+  assert.equal(index().match(/facades\/test\/cover.png/g).length, 1);
   assert.match(index(), /<video autoplay muted loop playsinline/);
   assert.match(index(), /poster="cases\/mascot\/test\/cover.png" src="cases\/mascot\/test\/cover.mp4"/);
   assert.deepEqual(readFileSync(join(dist, 'cases/mascot/test/cover.mp4')), clip);

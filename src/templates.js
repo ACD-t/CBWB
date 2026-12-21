@@ -44,7 +44,7 @@ function image(source, alt, prefix, lazy = true) {
 function tile(project, index) {
   const {category, cover, url, alt, published} = project;
   const img = image(cover, alt, url + '/', index >= 6);
-  return `<li class="tile" data-category="${category}" style="aspect-ratio:${cover.w}/${cover.h}">
+  return `<li class="tile" data-category="${category}"${project.wide ? ' data-wide' : ''} style="aspect-ratio:${cover.w}/${cover.h}">
     ${published ? `<a href="${url}/index.html">${img}</a>` : img}
   </li>`;
 }
@@ -55,7 +55,19 @@ export function gallery(site, cases) {
     `<button type="button" data-filter="${id}" aria-pressed="${id === 'all'}">${name}</button>`);
   return page(site, 'gallery', `
     <h1 class="sr-only">Галерея</h1>
-    <div class="filters" role="group" aria-label="Категории">${filters.join('')}</div>
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Категории">${filters.join('')}</div>
+      <div class="views" role="group" aria-label="Вид галереи">
+        <button type="button" data-view="feed" aria-pressed="true" aria-label="Лента" title="Лента">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5"/><rect x="10" y="1" width="7" height="7" rx="1.5"/><rect x="1" y="10" width="16" height="7" rx="1.5"/></svg>
+          <span>Лента</span>
+        </button>
+        <button type="button" data-view="grid" aria-pressed="false" aria-label="Сетка" title="Сетка">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5"/><rect x="10" y="1" width="7" height="7" rx="1.5"/><rect x="1" y="10" width="7" height="7" rx="1.5"/><rect x="10" y="10" width="7" height="7" rx="1.5"/></svg>
+          <span>Сетка</span>
+        </button>
+      </div>
+    </div>
     <ul class="gallery">
       ${cases.map(tile).join('')}
       ${site.showPlaceholders ? placeholders(categories) : ''}

@@ -49,7 +49,7 @@ export async function listCases(root, categories) {
         }
       }
       cases.push({
-        category, cover, published, blocks,
+        category, cover, published, blocks, wide: meta.wide === true,
         url: `cases/${category}/${id}`,
         title: meta.title || id.replaceAll('-', ' '),
         alt: meta.alt || meta.title || id.replaceAll('-', ' '),

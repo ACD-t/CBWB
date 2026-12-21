@@ -1,5 +1,6 @@
 {
   "alt": "Фронтальный вид интерьера Смарт ПВЗ с экранами и стойками",
   "order": -370,
-  "published": false
+  "published": false,
+  "wide": true
 }
