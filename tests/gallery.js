@@ -35,7 +35,13 @@ test('Обложки, публикация и снятие кейса с пуб�
   assert.doesNotMatch(index(), /href="cases|tile sample/);
   assert(!existsSync(detail) && !existsSync(extra));
 
-  const meta = { title:'A & B', order: 10, blocks:[{text:'<текст>'}, {image:'extra.png'}] };
+  writeFileSync(join(one, 'pattern.png'), portrait);
+  const meta = {
+    title:'A & B', order: 10, label:'Маскот', lead:'Вступление & детали',
+    blocks:[{text:'<текст>'}, {image:'extra.png'}, {
+      row:[{image:'pattern.png', alt:'Узор'}, {image:'extra.png', alt:'Пример'}]
+    }]
+  };
   const update = published => {
     writeFileSync(join(one, 'case.json'), JSON.stringify({...meta, published}));
     build();
@@ -48,8 +54,18 @@ test('Обложки, публикация и снятие кейса с пуб�
   assert.match(page, /A &amp; B/);
   assert.match(page, /&lt;текст&gt;/);
   assert.match(page, /src=".\/extra.png"/);
+  assert.match(page, /Вступление &amp; детали[\s\S]+cover.png[\s\S]+&lt;текст/);
+  assert.match(page, /class="story-row" style="grid-template-columns:0.8fr 1.5fr"/);
+  assert.match(page, /alt="Узор"[\s\S]+alt="Пример"/);
+  const arrow = index().match(/<svg class="case-arrow".*?<\/svg>/)?.[0];
+  assert(arrow);
+  const back = `<a class="story-back" href="../../../index.html">${arrow}Галерея</a>`;
+  assert.equal(page.split(back).length - 1, 2);
+  const pattern = join(dist, 'cases/mascot/test/pattern.png');
+  assert(existsSync(pattern));
 
   update(false);
+  assert(!existsSync(pattern));
   assert(!existsSync(detail) && !existsSync(extra));
   assert.doesNotMatch(index(), /href="cases/);
 

@@ -20,7 +20,9 @@ for (const project of cases) {
   copy(project.cover);
   if (project.cover.video) copy(project.cover.video);
   if (!project.published) continue;
-  for (const block of project.blocks) if (block.image) copy(block.image);
+  for (const block of project.blocks) {
+    for (const item of block.images ?? []) copy(item.image);
+  }
   writeFileSync(dir + '/index.html', detail(site, project));
 }
 console.log(`Галерея → dist/index.html · Обложек: ${cases.length} · Страниц кейсов: ${cases.filter(c => c.published).length}`);

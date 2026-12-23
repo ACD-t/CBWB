@@ -22,7 +22,7 @@ function page(site, section, body, title, base = './') {
   <header>
     <a class="brand" href="${base}index.html">${brand}</a>
     <nav aria-label="Разделы">
-      <a href="${base}index.html" ${section === 'gallery' ? 'aria-current="page"' : ''}>Галерея</a>
+      <a href="${base}index.html" ${section === 'gallery' ? 'aria-current="page"' : section === 'case' ? 'aria-current="true"' : ''}>Галерея</a>
       <a href="${base}about.html" ${section === 'about' ? 'aria-current="page"' : ''}>О нас</a>
     </nav>
   </header>
@@ -41,11 +41,13 @@ function image(source, alt, prefix, lazy = true) {
     alt="${escape(alt)}" decoding="async" loading="${lazy ? 'lazy' : 'eager'}">`;
 }
 
+const caseArrow = '<svg class="case-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>';
+
 function tile(project, index) {
   const {category, cover, url, alt, published} = project;
   const img = image(cover, alt, url + '/', index >= 6);
   return `<li class="tile" data-category="${category}"${project.wide ? ' data-wide' : ''} style="aspect-ratio:${cover.w}/${cover.h}">
-    ${published ? `<a href="${url}/index.html">${img}</a>` : img}
+    ${published ? `<a href="${url}/index.html" aria-label="Открыть кейс «${escape(project.title)}»">${img}${caseArrow}</a>` : img}
   </li>`;
 }
 
@@ -81,14 +83,24 @@ export function about(site) {
     <article><h1>О нас</h1><p>${escape(site.about)}</p></article>`, 'О нас');
 }
 
+function storyBlock({ text, images, inset }) {
+  if (text) return `<p>${escape(text)}</p>`;
+  const pictures = images.map(item => image(item.image, item.alt, './')).join('');
+  if (images.length === 1) return inset ? `<div class="story-inset">${pictures}</div>` : pictures;
+  // Proportional widths give all pictures the same height without cropping.
+  const columns = images.map(({ image }) => `${image.w / image.h}fr`).join(' ');
+  return `<div class="story-row" style="grid-template-columns:${columns}">${pictures}</div>`;
+}
+
 export function detail(site, project) {
-  const body = project.blocks.map(block => block.image
-    ? image(block.image, block.alt, './')
-    : `<p>${escape(block.text)}</p>`).join('\n');
+  const back = `<a class="story-back" href="../../../index.html">${caseArrow}Галерея</a>`;
   return page(site, 'case', `
-    <article>
+    <article class="story">
+      <div class="story-meta">${back}${project.label ? `<span>${escape(project.label)}</span>` : ''}</div>
       <h1>${escape(project.title)}</h1>
+      ${project.lead ? `<p class="story-lead">${escape(project.lead)}</p>` : ''}
       ${image(project.cover, project.alt, './', false)}
-      ${body}
+      ${project.blocks.map(storyBlock).join('\n')}
+      <footer>${back}</footer>
     </article>`, project.title, '../../../');
 }

@@ -39,19 +39,23 @@ export async function listCases(root, categories) {
         if (!meta.title?.trim() || !Array.isArray(meta.blocks) || !meta.blocks.length) {
           throw Error(`${info}: для публикации заполните title и blocks`);
         }
+        const picture = async item => ({
+          image: await measure(directory, item.image),
+          alt: item.alt || '',
+        });
         for (const block of meta.blocks) {
           if (block.text?.trim()) blocks.push({ text: block.text });
-          else if (block.image) blocks.push({
-            image: await measure(directory, block.image),
-            alt: block.alt || '',
-          });
-          else throw Error(`${info}: нужен блок text или image`);
+          else if (block.image) blocks.push({ images: [await picture(block)], inset: block.inset === true });
+          else if (Array.isArray(block.row) && block.row.length >= 2) {
+            blocks.push({ images: await Promise.all(block.row.map(picture)) });
+          } else throw Error(`${info}: нужен text, image или row из нескольких изображений`);
         }
       }
       cases.push({
         category, cover, published, blocks, wide: meta.wide === true,
         url: `cases/${category}/${id}`,
         title: meta.title || id.replaceAll('-', ' '),
+        label: meta.label, lead: meta.lead,
         alt: meta.alt || meta.title || id.replaceAll('-', ' '),
         order: meta.order ?? 0,
       });
