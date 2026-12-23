@@ -57,18 +57,16 @@ export function gallery(site, cases) {
     `<button type="button" data-filter="${id}" aria-pressed="${id === 'all'}">${name}</button>`);
   return page(site, 'gallery', `
     <h1 class="sr-only">Галерея</h1>
-    <div class="toolbar">
-      <div class="filters" role="group" aria-label="Категории">${filters.join('')}</div>
-      <div class="views" role="group" aria-label="Вид галереи">
-        <button type="button" data-view="feed" aria-pressed="true" aria-label="Лента" title="Лента">
-          <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5"/><rect x="10" y="1" width="7" height="7" rx="1.5"/><rect x="1" y="10" width="16" height="7" rx="1.5"/></svg>
-          <span>Лента</span>
-        </button>
-        <button type="button" data-view="grid" aria-pressed="false" aria-label="Сетка" title="Сетка">
-          <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5"/><rect x="10" y="1" width="7" height="7" rx="1.5"/><rect x="1" y="10" width="7" height="7" rx="1.5"/><rect x="10" y="10" width="7" height="7" rx="1.5"/></svg>
-          <span>Сетка</span>
-        </button>
-      </div>
+    <div class="filters" role="group" aria-label="Категории">${filters.join('')}</div>
+    <div class="views" role="group" aria-label="Вид галереи">
+      <button type="button" data-view="feed" aria-pressed="true" aria-label="Лента" title="Одна колонка">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="10" rx="2.2"/><rect x="1" y="13" width="18" height="6" rx="2"/></svg>
+        <span>Лента</span>
+      </button>
+      <button type="button" data-view="grid" aria-pressed="false" aria-label="Сетка" title="Две колонки с широкими вставками">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="8" height="9" rx="2"/><rect x="11" y="1" width="8" height="9" rx="2"/><rect x="1" y="12" width="18" height="7" rx="2"/></svg>
+        <span>Сетка</span>
+      </button>
     </div>
     <ul class="gallery">
       ${cases.map(tile).join('')}

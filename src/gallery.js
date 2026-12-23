@@ -17,11 +17,10 @@ function place(tile, left, top, width) {
   tile.style.top = top + 'px';
 }
 
-// Assign to the shortest column first, as in the compact grid. Before a wide
-// cover, solve for a common bottom edge by changing column widths, never crops.
-function pack(group, top, count, width, gap, alignBottom) {
+// Balance the two columns before each wide cover without cropping any images.
+function pack(group, top, width, gap, alignBottom) {
   if (!group.length) return top;
-  if (alignBottom) count = Math.min(count, group.length);
+  const count = Math.min(2, group.length);
   const usable = width - gap * (count - 1);
   const standard = usable / count;
   const columns = Array.from({length: count}, () => ({ tiles: [], ratio: 0, height: 0 }));
@@ -56,15 +55,13 @@ function pack(group, top, count, width, gap, alignBottom) {
 }
 
 function layout() {
-  const styles = getComputedStyle(gallery);
-  const count = Number(styles.getPropertyValue('--columns'));
-  const gap = parseFloat(styles.columnGap);
+  const gap = parseFloat(getComputedStyle(gallery).columnGap);
   const width = gallery.getBoundingClientRect().width;
   let top = 0;
   let group = [];
   for (const tile of visible) {
-    if (view === 'feed' && tile.hasAttribute('data-wide')) {
-      top = pack(group, top, count, width, gap, true);
+    if (view === 'feed' || tile.hasAttribute('data-wide')) {
+      top = pack(group, top, width, gap, true);
       group = [];
       place(tile, 0, top, width);
       top += width * ratio(tile) + gap;
@@ -72,9 +69,28 @@ function layout() {
       group.push(tile);
     }
   }
-  top = pack(group, top, count, width, gap, false);
+  top = pack(group, top, width, gap, false);
   gallery.style.height = Math.max(0, top - gap) + 'px';
   gallery.classList.add('packed');
+}
+
+// Keep the same point of the cover in view when switching mid-scroll.
+function currentCover() {
+  if (gallery.getBoundingClientRect().top >= 0) return;
+  const center = innerHeight / 2;
+  let closest = Infinity;
+  let anchor;
+  for (const tile of visible) {
+    const rect = tile.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > innerHeight) continue;
+    const distance = Math.abs(rect.top + rect.height / 2 - center) / rect.height;
+    if (distance < closest) {
+      closest = distance;
+      const fraction = Math.max(0, Math.min(1, (center - rect.top) / rect.height));
+      anchor = {tile, fraction, y: rect.top + rect.height * fraction};
+    }
+  }
+  return anchor;
 }
 
 function restore() {
@@ -97,11 +113,27 @@ for (const button of [...filters, ...views]) {
     if (button.getAttribute('aria-pressed') === 'true') return;
     const url = new URL(location.href);
     const { filter, view } = button.dataset;
+    const anchor = view && currentCover();
     if (filter) url.hash = filter === 'all' ? '' : filter;
     else if (view === 'grid') url.searchParams.set('view', view);
     else url.searchParams.delete('view');
     history.pushState(null, '', url);
     restore();
+    if (anchor) {
+      const rect = anchor.tile.getBoundingClientRect();
+      window.scrollBy(0, rect.top + anchor.fraction * rect.height - anchor.y);
+    }
+  });
+}
+for (const [index, button] of views.entries()) {
+  button.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const step = event.key === 'ArrowRight' ? 1 : -1;
+    const next = views[(index + step + views.length) % views.length];
+    next.focus({preventScroll: true});
+    next.click();
   });
 }
 window.addEventListener('popstate', restore);
