@@ -44,11 +44,15 @@ export async function listCases(root, categories) {
           alt: item.alt || '',
         });
         for (const block of meta.blocks) {
-          if (block.text?.trim()) blocks.push({ text: block.text });
+          if (block.heading?.trim()) blocks.push({ heading: block.heading });
+          else if (block.text?.trim()) blocks.push({ text: block.text });
           else if (block.image) blocks.push({ images: [await picture(block)], inset: block.inset === true });
           else if (Array.isArray(block.row) && block.row.length >= 2) {
-            blocks.push({ images: await Promise.all(block.row.map(picture)) });
-          } else throw Error(`${info}: нужен text, image или row из нескольких изображений`);
+            blocks.push({
+              images: await Promise.all(block.row.map(picture)),
+              stackOnMobile: block.stackOnMobile === true,
+            });
+          } else throw Error(`${info}: нужен heading, text, image или row из нескольких изображений`);
         }
       }
       cases.push({

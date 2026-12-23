@@ -83,19 +83,21 @@ export function about(site) {
     <article><h1>О нас</h1><p>${escape(site.about)}</p></article>`, 'О нас');
 }
 
-function storyBlock({ text, images, inset }) {
+function storyBlock({ heading, text, images, inset, stackOnMobile }) {
+  if (heading) return `<h2>${escape(heading)}</h2>`;
   if (text) return `<p>${escape(text)}</p>`;
   const pictures = images.map(item => image(item.image, item.alt, './')).join('');
   if (images.length === 1) return inset ? `<div class="story-inset">${pictures}</div>` : pictures;
   // Proportional widths give all pictures the same height without cropping.
   const columns = images.map(({ image }) => `${image.w / image.h}fr`).join(' ');
-  return `<div class="story-row" style="grid-template-columns:${columns}">${pictures}</div>`;
+  const stack = stackOnMobile || (images.length === 2 && images.every(({ image }) => image.w / image.h >= 1.5));
+  return `<div class="story-row${stack ? ' story-boards' : ''}" style="--tracks:${columns}">${pictures}</div>`;
 }
 
 export function detail(site, project) {
   const back = `<a class="story-back" href="../../../index.html">${caseArrow}Галерея</a>`;
   return page(site, 'case', `
-    <article class="story">
+    <article class="story${project.cover.w > project.cover.h ? ' story-landscape' : ''}">
       <div class="story-meta">${back}${project.label ? `<span>${escape(project.label)}</span>` : ''}</div>
       <h1>${escape(project.title)}</h1>
       ${project.lead ? `<p class="story-lead">${escape(project.lead)}</p>` : ''}

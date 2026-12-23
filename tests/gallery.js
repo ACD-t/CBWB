@@ -38,8 +38,10 @@ test('Обложки, публикация и снятие кейса с пуб�
   writeFileSync(join(one, 'pattern.png'), portrait);
   const meta = {
     title:'A & B', order: 10, label:'Маскот', lead:'Вступление & детали',
-    blocks:[{text:'<текст>'}, {image:'extra.png'}, {
+    blocks:[{heading:'Форма & цвет'}, {text:'<текст>'}, {image:'extra.png'}, {
       row:[{image:'pattern.png', alt:'Узор'}, {image:'extra.png', alt:'Пример'}]
+    }, {
+      stackOnMobile:true, row:[{image:'extra.png'}, {image:'pattern.png'}]
     }]
   };
   const update = published => {
@@ -55,7 +57,9 @@ test('Обложки, публикация и снятие кейса с пуб�
   assert.match(page, /&lt;текст&gt;/);
   assert.match(page, /src=".\/extra.png"/);
   assert.match(page, /Вступление &amp; детали[\s\S]+cover.png[\s\S]+&lt;текст/);
-  assert.match(page, /class="story-row" style="grid-template-columns:0.8fr 1.5fr"/);
+  assert.match(page, /<h2>Форма &amp; цвет<\/h2>/);
+  assert.match(page, /class="story-row" style="--tracks:0.8fr 1.5fr"/);
+  assert.match(page, /class="story-row story-boards" style="--tracks:1.5fr 0.8fr"/);
   assert.match(page, /alt="Узор"[\s\S]+alt="Пример"/);
   const arrow = index().match(/<svg class="case-arrow".*?<\/svg>/)?.[0];
   assert(arrow);
