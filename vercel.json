@@ -1,4 +1,11 @@
 {
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/cases/graphics/pink-dots/:path*",
+      "destination": "/cases/facades/pink-dots/:path*",
+      "permanent": true
+    }
+  ]
 }
